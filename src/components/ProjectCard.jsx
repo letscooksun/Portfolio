@@ -1,21 +1,17 @@
 import { m } from 'framer-motion';
-import { ArrowUpRight, Plus } from 'lucide-react';
+import { ArrowUpRight, Check, Plus } from 'lucide-react';
 import { fadeUp } from '../utils/motion';
 import { externalLinkProps } from '../utils/links';
 import { GithubIcon } from './brandIcons';
 
 const LINK_ICONS = { github: GithubIcon, live: ArrowUpRight };
 
-/*
- * Neutral, clearly-labelled stand-in shown until a real screenshot is added.
- * Deliberately abstract so it can't be mistaken for an actual product UI.
- */
 function MediaPlaceholder({ variant, name }) {
   if (variant === 'future') {
     return (
-      <div className="placeholder placeholder--future">
-        <span className="placeholder__plus" aria-hidden="true">
-          <Plus size={22} strokeWidth={1.5} />
+      <div className="placeholder placeholder--future bg-dots">
+        <span className="placeholder__plus icon-badge icon-badge--amber" aria-hidden="true">
+          <Plus size={24} strokeWidth={2.5} />
         </span>
         <span className="placeholder__note">Slot reserved</span>
       </div>
@@ -23,12 +19,16 @@ function MediaPlaceholder({ variant, name }) {
   }
 
   return (
-    <div className={`placeholder placeholder--${variant}`} role="img" aria-label={`${name} preview placeholder. Screenshot coming soon.`}>
+    <div
+      className={`placeholder placeholder--${variant} bg-dots`}
+      role="img"
+      aria-label={`${name} preview placeholder. Screenshot coming soon.`}
+    >
       <div className="placeholder__window" aria-hidden="true">
         <div className="placeholder__chrome">
-          <i />
-          <i />
-          <i />
+          <i className="dot-pink" />
+          <i className="dot-amber" />
+          <i className="dot-mint" />
           <span className="placeholder__url">{name.toLowerCase().replace(/\s+/g, '-')}</span>
         </div>
         <div className="placeholder__body">
@@ -55,7 +55,7 @@ function MediaPlaceholder({ variant, name }) {
             </>
           ) : (
             <div className="sk-page">
-              <span className="sk sk--w30" />
+              <span className="sk sk--w30 sk--accent" />
               <span className="sk sk--display" />
               <span className="sk sk--display sk--w60" />
               <span className="sk sk--w70" />
@@ -79,18 +79,28 @@ function ProjectLink({ kind, label, href }) {
   if (!href) {
     return (
       <span className="project-link is-disabled" title={`${label} not available yet`}>
-        <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
-        {label}
+        <span className="project-link__icon" aria-hidden="true">
+          <Icon size={15} strokeWidth={2.5} />
+        </span>
+        <span>{label}</span>
         <span className="soon-chip">Soon</span>
       </span>
     );
   }
 
+  const isLive = kind === 'live';
+
   return (
-    <a className="project-link" href={href} {...externalLinkProps}>
-      <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
-      {label}
-      <ArrowUpRight className="project-link__arrow" size={14} strokeWidth={2} aria-hidden="true" />
+    <a className={`project-link${isLive ? ' project-link--live' : ''}`} href={href} {...externalLinkProps}>
+      {!isLive && (
+        <span className="project-link__icon" aria-hidden="true">
+          <Icon size={15} strokeWidth={2.5} />
+        </span>
+      )}
+      <span>{label}</span>
+      <span className={isLive ? 'btn__circle' : 'project-link__arrow-badge'} aria-hidden="true">
+        <ArrowUpRight size={15} strokeWidth={2.5} />
+      </span>
     </a>
   );
 }
@@ -99,12 +109,31 @@ export default function ProjectCard({ project }) {
   const { index, name, category, status, description, highlights, stack, image, placeholder, links, featured, isReserved } =
     project;
 
-  const classes = ['project-card', featured && 'project-card--featured', isReserved && 'project-card--reserved']
+  const cardShadow = featured
+    ? 'sticker-card--pink'
+    : isReserved
+      ? ''
+      : 'sticker-card--violet';
+
+  const classes = [
+    'project-card',
+    'sticker-card',
+    !isReserved && 'sticker-card--interactive',
+    cardShadow,
+    featured && 'project-card--featured',
+    isReserved && 'project-card--reserved',
+  ]
     .filter(Boolean)
     .join(' ');
 
   return (
     <m.article className={classes} variants={fadeUp} aria-labelledby={`project-${project.id}`}>
+      {featured && (
+        <span className="project-card__featured-badge" aria-hidden="true">
+          Featured
+        </span>
+      )}
+
       <div className="project-card__media">
         {image ? (
           <img
@@ -123,7 +152,7 @@ export default function ProjectCard({ project }) {
       <div className="project-card__body">
         <p className="project-card__meta">
           <span className="project-card__index">{index}</span>
-          <span>{category}</span>
+          <span className="project-card__category">{category}</span>
           {status && <span className="project-card__status">{status}</span>}
         </p>
 
@@ -135,7 +164,12 @@ export default function ProjectCard({ project }) {
         {highlights.length > 0 && (
           <ul className="project-card__highlights" aria-label="Focus areas">
             {highlights.map((item) => (
-              <li key={item}>{item}</li>
+              <li key={item}>
+                <span className="highlight-check icon-badge icon-badge--mint" aria-hidden="true">
+                  <Check size={12} strokeWidth={3} />
+                </span>
+                <span>{item}</span>
+              </li>
             ))}
           </ul>
         )}
@@ -144,11 +178,14 @@ export default function ProjectCard({ project }) {
           <div className="project-card__stack">
             {stack.length > 0 ? (
               <ul className="tag-list" aria-label="Built with">
-                {stack.map((tech) => (
-                  <li className="tag" key={tech}>
-                    {tech}
-                  </li>
-                ))}
+                {stack.map((tech, idx) => {
+                  const tagTones = ['violet', 'pink', 'amber', 'mint'];
+                  return (
+                    <li className={`tag tag--${tagTones[idx % tagTones.length]}`} key={tech}>
+                      {tech}
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className="project-card__pending">Tech stack details coming soon</p>
