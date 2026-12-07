@@ -16,7 +16,6 @@ export default function Navbar() {
 
   useMotionValueEvent(scrollY, 'change', (y) => setIsScrolled(y > 12));
 
-  // While the mobile menu is open: close on Escape, or when the viewport grows to desktop.
   useEffect(() => {
     if (!isOpen) return undefined;
     const desktop = window.matchMedia(DESKTOP_QUERY);
@@ -82,15 +81,15 @@ export default function Navbar() {
           <m.div
             id="mobile-menu"
             className="mobile-menu"
-            initial={{ opacity: 0, y: -8 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
           >
             <nav aria-label="Mobile">
               <m.ul
                 className="mobile-menu__links"
-                variants={stagger(0.05, 0.05)}
+                variants={stagger(0.05, 0.04)}
                 initial="hidden"
                 animate="visible"
               >
@@ -103,7 +102,7 @@ export default function Navbar() {
                       onClick={closeMenu}
                     >
                       <span className="mobile-menu__index">{String(i + 1).padStart(2, '0')}</span>
-                      {link.label}
+                      <span>{link.label}</span>
                     </a>
                   </m.li>
                 ))}
@@ -119,7 +118,7 @@ export default function Navbar() {
                 {socialLinks.map(({ id, label, href, icon: Icon, ...link }) => (
                   <li key={id}>
                     <a href={href} className="icon-link" aria-label={label} {...linkProps(link)}>
-                      <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                      <Icon size={18} strokeWidth={2.5} aria-hidden="true" />
                     </a>
                   </li>
                 ))}
