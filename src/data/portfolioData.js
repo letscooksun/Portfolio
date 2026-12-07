@@ -5,16 +5,25 @@
  */
 import {
   Atom,
+  BookOpen,
   Braces,
+  Briefcase,
   CodeXml,
   Cpu,
   FileCode2,
   FileText,
+  Flame,
   GitBranch,
+  GraduationCap,
   Mail,
   Palette,
+  Puzzle,
+  Rocket,
   Route,
+  Server,
+  Sparkles,
   SquareTerminal,
+  Users,
   Wind,
 } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '../components/brandIcons';
@@ -121,10 +130,26 @@ export const about = {
   ],
   /* Core strengths, as listed on the resume. */
   strengths: [
-    { title: 'Problem-solving mindset', text: 'Breaking a problem into small steps and working through them one at a time.' },
-    { title: 'Willingness to learn', text: 'Comfortable starting from zero and staying with the docs until it clicks.' },
-    { title: 'Collaborative project work', text: 'Building with others, sharing ideas and taking feedback on board.' },
-    { title: 'Continuous practice', text: 'Steady, regular practice rather than occasional bursts of effort.' },
+    {
+      title: 'Problem-solving mindset',
+      text: 'Breaking a problem into small steps and working through them one at a time.',
+      icon: Puzzle,
+    },
+    {
+      title: 'Willingness to learn',
+      text: 'Comfortable starting from zero and staying with the docs until it clicks.',
+      icon: BookOpen,
+    },
+    {
+      title: 'Collaborative project work',
+      text: 'Building with others, sharing ideas and taking feedback on board.',
+      icon: Users,
+    },
+    {
+      title: 'Continuous practice',
+      text: 'Steady, regular practice rather than occasional bursts of effort.',
+      icon: Flame,
+    },
   ],
 };
 
@@ -242,6 +267,7 @@ export const journey = [
       'Pursuing my undergraduate degree and building an engineering foundation, while learning web development alongside my studies.',
     points: ['First year', 'CGPA 8.01'],
     state: 'current',
+    icon: GraduationCap,
   },
   {
     id: 'frontend',
@@ -252,6 +278,7 @@ export const journey = [
       'Building a solid base in the web platform and turning what I learn into working projects.',
     points: ['JavaScript', 'React', 'Next.js', 'Tailwind CSS', 'Practical project building'],
     state: 'current',
+    icon: Sparkles,
   },
   {
     id: 'backend',
@@ -261,6 +288,7 @@ export const journey = [
     description:
       'Started on the server side through Next.js route handlers while building SkillBridge: APIs, data, and how the pieces of an application talk to each other.',
     state: 'current',
+    icon: Server,
   },
   {
     id: 'internship',
@@ -270,6 +298,7 @@ export const journey = [
     description:
       'Looking for an internship where I can contribute to real projects, learn from experienced developers and strengthen my practical development skills.',
     state: 'future',
+    icon: Briefcase,
   },
   {
     id: 'fullstack',
@@ -279,5 +308,6 @@ export const journey = [
     description:
       'Becoming a developer who can design, build and ship complete products, from the interface to everything behind it.',
     state: 'future',
+    icon: Rocket,
   },
 ];
