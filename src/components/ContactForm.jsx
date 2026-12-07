@@ -4,14 +4,14 @@ import { ArrowRight, Check, CircleAlert, CircleCheck, Copy, LoaderCircle } from 
 import { socials } from '../data/portfolioData';
 import useCopyToClipboard from '../hooks/useCopyToClipboard';
 import { CONTACT_LIMITS, normalizeContact, validateContact } from '../utils/contactValidation';
-import { EASE_OUT, fadeUp, inViewOnce } from '../utils/motion';
+import { EASE_BOUNCE, fadeUp, inViewOnce } from '../utils/motion';
 
 const EMPTY = { name: '', email: '', message: '', website: '' };
 const FIELD_ORDER = ['name', 'email', 'message'];
 const swap = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE_OUT } },
-  exit: { opacity: 0, y: -8, transition: { duration: 0.2 } },
+  initial: { opacity: 0, scale: 0.96, y: 8 },
+  animate: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.35, ease: EASE_BOUNCE } },
+  exit: { opacity: 0, scale: 0.96, y: -8, transition: { duration: 0.2 } },
 };
 
 async function submitContact(payload) {
@@ -28,7 +28,7 @@ async function submitContact(payload) {
 export default function ContactForm() {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle'); // idle | submitting | success | error
+  const [status, setStatus] = useState('idle');
   const [notice, setNotice] = useState('');
   const [copied, copy] = useCopyToClipboard();
 
@@ -106,18 +106,18 @@ export default function ContactForm() {
 
   return (
     <m.div
-      className="contact-form"
+      className="contact-form sticker-card sticker-card--mint"
       variants={fadeUp}
       initial="hidden"
       whileInView="visible"
       viewport={inViewOnce}
-      custom={0.1}
+      custom={0.08}
     >
       <AnimatePresence mode="wait" initial={false}>
         {status === 'success' ? (
           <m.div key="success" className="contact-form__success" role="status" {...swap}>
-            <span className="contact-form__success-icon" aria-hidden="true">
-              <CircleCheck size={22} strokeWidth={1.75} />
+            <span className="contact-form__success-icon icon-badge icon-badge--mint" aria-hidden="true">
+              <CircleCheck size={22} strokeWidth={2.5} />
             </span>
             <h3 className="contact-form__title">Message sent.</h3>
             <p className="contact-form__lead">
@@ -204,7 +204,9 @@ export default function ContactForm() {
 
             {status === 'error' && (
               <p className="contact-form__notice" role="alert">
-                <CircleAlert size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span className="contact-form__notice-icon icon-badge icon-badge--pink" aria-hidden="true">
+                  <CircleAlert size={16} strokeWidth={2.5} />
+                </span>
                 <span>
                   {notice}{' '}
                   <a href={`mailto:${socials.email}`}>Email me directly</a>.
@@ -216,13 +218,17 @@ export default function ContactForm() {
               <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
-                    <LoaderCircle className="spin" size={16} strokeWidth={2} aria-hidden="true" />
-                    Sending…
+                    <span>Sending…</span>
+                    <span className="btn__circle" aria-hidden="true">
+                      <LoaderCircle className="spin" size={16} strokeWidth={2.5} />
+                    </span>
                   </>
                 ) : (
                   <>
-                    Send message
-                    <ArrowRight className="btn__arrow" size={16} strokeWidth={2} aria-hidden="true" />
+                    <span>Send message</span>
+                    <span className="btn__circle" aria-hidden="true">
+                      <ArrowRight size={16} strokeWidth={2.5} />
+                    </span>
                   </>
                 )}
               </button>
@@ -239,7 +245,7 @@ export default function ContactForm() {
                   aria-label={copied ? 'Email address copied' : 'Copy email address'}
                   title={copied ? 'Copied' : 'Copy email address'}
                 >
-                  {copied ? <Check size={14} strokeWidth={2} /> : <Copy size={14} strokeWidth={1.75} />}
+                  {copied ? <Check size={14} strokeWidth={2.5} /> : <Copy size={14} strokeWidth={2.5} />}
                 </button>
               </p>
             </div>

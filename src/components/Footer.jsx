@@ -53,9 +53,9 @@ export default function Footer() {
             © {year} {profile.name}. Designed and built with React, Vite &amp; Framer Motion.
           </p>
           <a className="back-to-top" href="#top">
-            Back to top
-            <span className="back-to-top__icon" aria-hidden="true">
-              <ArrowUp size={14} strokeWidth={2} />
+            <span>Back to top</span>
+            <span className="back-to-top__icon icon-badge icon-badge--amber" aria-hidden="true">
+              <ArrowUp size={15} strokeWidth={2.5} />
             </span>
           </a>
         </div>
