@@ -41,11 +41,11 @@ export const profile = {
     emphasis: 'frontend development.',
   },
   summary:
-    "I'm a B.Tech student passionate about frontend engineering, modern web technologies and creating practical digital experiences. Currently exploring React and working towards becoming a full-stack developer.",
+    "I'm a B.Tech student passionate about frontend engineering, modern web technologies and creating practical digital experiences. Currently learning backend development and working towards becoming a full-stack developer.",
   shortBio:
     'First-year B.Tech ECE student focused on frontend development, React and Next.js, working towards full-stack engineering.',
   status: 'Open to internships',
-  currentlyLearning: 'React',
+  currentlyLearning: 'Backend',
   /*
    * Profile photo (optional). Put an image in src/assets and import it, e.g.
    *   import avatar from '../assets/avatar.webp';
@@ -106,6 +106,7 @@ export const resumeLink = profile.resumeUrl
   : null;
 
 export const navLinks = [
+  { id: 'top', label: 'Home' },
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
@@ -154,7 +155,7 @@ export const about = {
 };
 
 /*
- * No proficiency scores on purpose. `learning: true` marks what I'm actively studying.
+ * No proficiency scores on purpose. `completed: true` on a group, or `learning: true` on an item, shows a badge.
  * Icons are Lucide symbols chosen to represent each tool, not official logos.
  */
 export const skillGroups = [
@@ -162,11 +163,12 @@ export const skillGroups = [
     id: 'frontend',
     title: 'Frontend',
     caption: 'Building for the browser',
+    completed: true,
     items: [
       { name: 'HTML5', note: 'Semantic markup', icon: FileCode2 },
       { name: 'CSS3', note: 'Layout & styling', icon: Palette },
       { name: 'JavaScript', note: 'ES6+ and the DOM', icon: Braces },
-      { name: 'React', note: 'Components & hooks', icon: Atom, learning: true },
+      { name: 'React', note: 'Components & hooks', icon: Atom },
       { name: 'Next.js', note: 'App Router & route handlers', icon: Route },
       { name: 'Tailwind CSS', note: 'Utility-first CSS', icon: Wind },
     ],
@@ -271,19 +273,19 @@ export const journey = [
   },
   {
     id: 'frontend',
-    marker: 'Now',
-    period: 'Currently',
-    title: 'Learning frontend development',
+    marker: 'Done',
+    period: 'Completed',
+    title: 'Frontend development',
     description:
-      'Building a solid base in the web platform and turning what I learn into working projects.',
+      'Built a solid base in the web platform and turned what I learned into working projects.',
     points: ['JavaScript', 'React', 'Next.js', 'Tailwind CSS', 'Practical project building'],
-    state: 'current',
+    state: 'done',
     icon: Sparkles,
   },
   {
     id: 'backend',
-    marker: 'Building',
-    period: 'In progress',
+    marker: 'Now',
+    period: 'Currently',
     title: 'Backend fundamentals',
     description:
       'Started on the server side through Next.js route handlers while building SkillBridge: APIs, data, and how the pieces of an application talk to each other.',
