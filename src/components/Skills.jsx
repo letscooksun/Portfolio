@@ -1,93 +1,90 @@
-import { m } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import { skillGroups } from '../data/portfolioData';
-import { fadeUp, inViewOnce, stagger } from '../utils/motion';
-import { toneAt } from './PlayfulDecor';
-import Reveal from './Reveal';
-import SectionHeading from './SectionHeading';
 
-const GROUP_TONES = ['violet', 'pink', 'amber'];
-
+/*
+ * On wide screens the section is pinned and scrolling walks past one group at a time;
+ * the buttons jump to a group. On small screens the groups simply stack.
+ */
 export default function Skills() {
+  const section = useRef(null);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const update = () => {
+      const { top, height } = section.current.getBoundingClientRect();
+      const walked = -top / Math.max(1, height - window.innerHeight);
+      const index = Math.floor(walked * skillGroups.length);
+      setActive(Math.min(skillGroups.length - 1, Math.max(0, index)));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
+  const goTo = (index) => {
+    const { top, height } = section.current.getBoundingClientRect();
+    const track = height - window.innerHeight;
+    window.scrollTo({ top: window.scrollY + top + (track * (index + 0.5)) / skillGroups.length });
+  };
+
   return (
-    <section id="skills" className="section section--alt" aria-labelledby="skills-title">
-      <div className="container">
-        <SectionHeading
-          id="skills-title"
-          index="02"
-          label="Toolkit"
-          title="Technologies I work with."
-          intro="The languages and tools I use to learn, experiment and build. Items marked as learning are where most of my time is going right now."
-          tone="pink"
-        />
-
-        <div className="skills-stage">
-          <svg
-            className="skills__connector"
-            viewBox="0 0 1100 120"
-            fill="none"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M120 60 C 260 12, 340 108, 550 60 C 760 12, 840 108, 980 60"
-              stroke="#1E293B"
-              strokeWidth="3"
-              strokeDasharray="10 10"
-              strokeLinecap="round"
-            />
-          </svg>
-
-          <m.div
-            className="skills__grid"
-            variants={stagger(0.08)}
-            initial="hidden"
-            whileInView="visible"
-            viewport={inViewOnce}
-          >
-            {skillGroups.map((group, groupIndex) => {
-              const headerTone = GROUP_TONES[groupIndex % GROUP_TONES.length];
-              return (
-                <m.article
-                  className={`skills__card sticker-card sticker-card--${headerTone}`}
-                  key={group.id}
-                  variants={fadeUp}
-                >
-                  <header className={`skills__card-head skills__card-head--${headerTone}`}>
-                    <span className="skills__step" aria-hidden="true">
-                      {String(groupIndex + 1).padStart(2, '0')}
-                    </span>
-                    <div>
-                      <h3 className="skills__title">{group.title}</h3>
-                      <p className="skills__caption">{group.caption}</p>
-                    </div>
-                  </header>
-
-                  <ul className="skills__list">
-                    {group.items.map(({ name, note, icon: Icon, learning }, itemIndex) => {
-                      const itemTone = toneAt(groupIndex + itemIndex);
-                      return (
-                        <li className="skill" key={name}>
-                          <span className={`skill__icon icon-badge icon-badge--${itemTone}`} aria-hidden="true">
-                            <Icon size={17} strokeWidth={2.5} />
-                          </span>
-                          <span className="skill__text">
-                            <span className="skill__name">{name}</span>
-                            <span className="skill__note">{note}</span>
-                          </span>
-                          {learning && <span className="skill__badge">Learning</span>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </m.article>
-              );
-            })}
-          </m.div>
+    <section
+      id="skills"
+      className="skills"
+      ref={section}
+      aria-labelledby="skills-title"
+      data-z="-46"
+      data-z-end="-78"
+      data-mood="1"
+    >
+      <div className="skills__stage">
+        <div className="card">
+          <h2 id="skills-title" className="card__title">
+            Technologies <span className="tone">I work with.</span>
+          </h2>
+          <p className="card__text">
+            The languages and tools I use to learn, experiment and build.
+          </p>
+          <div className="skills__filters">
+            {skillGroups.map((group, i) => (
+              <button
+                key={group.id}
+                type="button"
+                className={`pill pill--caps${i === active ? ' pill--solid' : ''}`}
+                aria-pressed={i === active}
+                onClick={() => goTo(i)}
+              >
+                {group.title}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <Reveal as="p" className="skills__footnote">
-          No skill bars or percentages here. The projects below are a more honest measure.
-        </Reveal>
+        <div className="skills__panels">
+          {skillGroups.map((group, i) => (
+            <article key={group.id} className="card skills__panel" data-active={i === active}>
+              <p className="mono soft">{group.items.length} technologies</p>
+              <h3 className="card__title">{group.title}</h3>
+              <p className="card__text">{group.caption}</p>
+              <ul className="skills__list">
+                {group.items.map(({ name, note, learning }) => (
+                  <li key={name}>
+                    <span className="rows__title">{name}</span>
+                    {(group.completed || learning) && (
+                      <span className="skills__badge">{learning ? 'Learning' : 'Completed'}</span>
+                    )}
+                    <span className="rows__note">{note}</span>
+                  </li>
+                ))}
+              </ul>
+              {i === skillGroups.length - 1 && (
+                <p className="skills__hint">
+                  No skill bars or percentages here. The projects below are a more honest measure.
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
