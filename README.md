@@ -1,6 +1,6 @@
 # Shuvayan Sarkar — Portfolio
 
-Personal developer portfolio built with React, Vite, Framer Motion and hand-written CSS,
+Personal developer portfolio built with React, Vite, Three.js, Framer Motion and hand-written CSS,
 with a small serverless backend (Vercel Functions) for the contact form.
 
 ## Run locally
@@ -66,14 +66,33 @@ public/
   Shuvayan_Sarkar_Resume.pdf
 src/
   assets/       project screenshots
-  components/   Navbar, Hero, About, Skills, Projects, ProjectCard, Journey, Contact, ContactForm,
-                Footer, SectionHeading, Reveal (scroll reveal wrapper), brandIcons (GitHub/LinkedIn)
-  data/         portfolioData.js — all content
+  components/   page sections, plus Card (one stop on the walk), Stage (mounts the 3D scene),
+                Wayfinder (day/night theme, progress line, side rail), brandIcons
+  stage/        the 3D world (Three.js), loaded after the page
+    createStage.js  scene, camera and render loop
+    walk.js         maps page scroll to a camera position
+    palette.js      colours and light for dusk, day and night
+    shapes.js       < > arches, first-name letters, guide robot
+    prints.js       project screens, posters, labels and floor words
+    shaders.js      sky, reflective floor, light halo
+    letters.json    outlines of the letters in SHUVAYAN from Sora ExtraBold (SIL Open Font License)
+  data/         portfolioData.js (all content)
   hooks/        useActiveSection, useContactAvailability, useCopyToClipboard
   utils/        motion.js (animation variants), links.js, contactValidation.js (shared with api/)
-  index.css     design tokens, reset, buttons, tags, shared primitives
-  App.css       component layouts and responsive rules
+  index.css     design tokens, reset, shared pieces
+  App.css       section layouts and responsive rules
 ```
+
+## The 3D walk
+
+Scrolling moves a camera through one scene. An element becomes a stop by setting `data-z` (camera
+position in metres) and `data-mood` (0 dusk, 1 day, 2 night); see [`src/stage/walk.js`](src/stage/walk.js).
+Project screens and journey posters are drawn from `portfolioData.js`. If you add projects or journey
+steps, also give them a place: screens and posters in `createStage.js`, camera stops in `Projects.jsx`
+and `Journey.jsx`.
+
+Without WebGL the page falls back to a plain gradient, and with "reduce motion" turned on the scene only
+moves with the scroll.
 
 ## Deploy (Vercel)
 
