@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
-import { ArrowRight, Check, CircleAlert, CircleCheck, Copy, LoaderCircle } from 'lucide-react';
+import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { socials } from '../data/portfolioData';
-import useCopyToClipboard from '../hooks/useCopyToClipboard';
 import { CONTACT_LIMITS, normalizeContact, validateContact } from '../utils/contactValidation';
-import { EASE_BOUNCE, fadeUp, inViewOnce } from '../utils/motion';
+import { EASE_OUT, inViewOnce, rise } from '../utils/motion';
 
 const EMPTY = { name: '', email: '', message: '', website: '' };
 const FIELD_ORDER = ['name', 'email', 'message'];
 const swap = {
-  initial: { opacity: 0, scale: 0.96, y: 8 },
-  animate: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.35, ease: EASE_BOUNCE } },
-  exit: { opacity: 0, scale: 0.96, y: -8, transition: { duration: 0.2 } },
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT } },
+  exit: { opacity: 0, y: -8, transition: { duration: 0.2 } },
 };
 
 async function submitContact(payload) {
@@ -30,7 +29,6 @@ export default function ContactForm() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle');
   const [notice, setNotice] = useState('');
-  const [copied, copy] = useCopyToClipboard();
 
   const isSubmitting = status === 'submitting';
 
@@ -106,24 +104,22 @@ export default function ContactForm() {
 
   return (
     <m.div
-      className="contact-form sticker-card sticker-card--mint"
-      variants={fadeUp}
+      className="contact-form"
+      data-z="-206"
+      data-mood="2"
+      variants={rise}
       initial="hidden"
       whileInView="visible"
       viewport={inViewOnce}
-      custom={0.08}
     >
       <AnimatePresence mode="wait" initial={false}>
         {status === 'success' ? (
           <m.div key="success" className="contact-form__success" role="status" {...swap}>
-            <span className="contact-form__success-icon icon-badge icon-badge--mint" aria-hidden="true">
-              <CircleCheck size={22} strokeWidth={2.5} />
-            </span>
             <h3 className="contact-form__title">Message sent.</h3>
             <p className="contact-form__lead">
               Thanks for reaching out. I&apos;ll reply to the email address you shared as soon as I can.
             </p>
-            <button type="button" className="btn btn--secondary" onClick={() => setStatus('idle')}>
+            <button type="button" className="pill" onClick={() => setStatus('idle')}>
               Send another message
             </button>
           </m.div>
@@ -204,9 +200,6 @@ export default function ContactForm() {
 
             {status === 'error' && (
               <p className="contact-form__notice" role="alert">
-                <span className="contact-form__notice-icon icon-badge icon-badge--pink" aria-hidden="true">
-                  <CircleAlert size={16} strokeWidth={2.5} />
-                </span>
                 <span>
                   {notice}{' '}
                   <a href={`mailto:${socials.email}`}>Email me directly</a>.
@@ -214,47 +207,19 @@ export default function ContactForm() {
               </p>
             )}
 
-            <div className="contact-form__footer">
-              <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
-                {isSubmitting ? (
-                  <>
-                    <span>Sending…</span>
-                    <span className="btn__circle" aria-hidden="true">
-                      <LoaderCircle className="spin" size={16} strokeWidth={2.5} />
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span>Send message</span>
-                    <span className="btn__circle" aria-hidden="true">
-                      <ArrowRight size={16} strokeWidth={2.5} />
-                    </span>
-                  </>
-                )}
-              </button>
-
-              <p className="contact-form__alt">
-                or email{' '}
-                <a className="contact-form__email" href={`mailto:${socials.email}`}>
-                  {socials.email}
-                </a>
-                <button
-                  type="button"
-                  className="contact-form__copy"
-                  onClick={() => copy(socials.email)}
-                  aria-label={copied ? 'Email address copied' : 'Copy email address'}
-                  title={copied ? 'Copied' : 'Copy email address'}
-                >
-                  {copied ? <Check size={14} strokeWidth={2.5} /> : <Copy size={14} strokeWidth={2.5} />}
-                </button>
-              </p>
-            </div>
+            <button type="submit" className="pill pill--solid" disabled={isSubmitting}>
+              {isSubmitting ? 'Sending…' : 'Send message'}
+              {isSubmitting ? (
+                <LoaderCircle className="pill__icon spin" aria-hidden="true" />
+              ) : (
+                <ArrowRight className="pill__icon" aria-hidden="true" />
+              )}
+            </button>
           </m.form>
         )}
       </AnimatePresence>
       <span className="sr-only" aria-live="polite">
         {isSubmitting ? 'Sending your message' : ''}
-        {copied ? 'Email address copied to clipboard' : ''}
       </span>
     </m.div>
   );
