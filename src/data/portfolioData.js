@@ -237,8 +237,8 @@ export const projects = [
     image: null,
     placeholder: 'portfolio',
     links: [
-      { kind: 'github', label: 'Source code', href: null },
-      { kind: 'live', label: 'Live site', href: 'https://portfolio-chi-gray-32.vercel.app/' },
+      { kind: 'github', label: 'Source code', href: 'https://github.com/letscooksun/Portfolio' },
+      { kind: 'live', label: 'Live site', href: 'https://shuvayansarkar.vercel.app/' },
     ],
   },
   {
