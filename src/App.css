@@ -1331,3 +1331,30 @@ main {
   }
 }
 
+/* ---------- Footer ---------- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  padding: 1rem var(--gutter) max(1rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  color: var(--fg-soft);
+  font-size: var(--small);
+}
+
+.footer__top {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--fg);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.footer__top:hover {
+  color: var(--amber);
+}
