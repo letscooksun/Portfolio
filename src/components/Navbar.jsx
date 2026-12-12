@@ -1,20 +1,27 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, m, useMotionValueEvent, useScroll } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { navLinks, profile, socialLinks } from '../data/portfolioData';
-import useActiveSection from '../hooks/useActiveSection';
-import { fadeUp, stagger } from '../utils/motion';
 import { linkProps } from '../utils/links';
 
-const SECTION_IDS = ['top', ...navLinks.map((link) => link.id)];
-const DESKTOP_QUERY = '(min-width: 861px)';
+const DESKTOP_QUERY = '(min-width: 1021px)';
+const number = (i) => String(i + 1).padStart(2, '0');
 
-export default function Navbar() {
+export default function Navbar({ activeId }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const activeId = useActiveSection(SECTION_IDS);
-  const { scrollY } = useScroll();
+  const list = useRef(null);
 
-  useMotionValueEvent(scrollY, 'change', (y) => setIsScrolled(y > 12));
+  /* Slide the filled pill under the current link. */
+  useLayoutEffect(() => {
+    const place = () => {
+      const current = list.current?.querySelector('[aria-current="true"]');
+      if (!current) return;
+      list.current.style.setProperty('--marker-x', `${current.parentElement.offsetLeft}px`);
+      list.current.style.setProperty('--marker-w', `${current.offsetWidth}px`);
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(list.current);
+    return () => observer.disconnect();
+  }, [activeId]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -22,111 +29,85 @@ export default function Navbar() {
     const onKeyDown = (event) => event.key === 'Escape' && setIsOpen(false);
     const onBreakpoint = (event) => event.matches && setIsOpen(false);
 
+    document.documentElement.classList.add('is-locked');
     document.addEventListener('keydown', onKeyDown);
     desktop.addEventListener('change', onBreakpoint);
     return () => {
+      document.documentElement.classList.remove('is-locked');
       document.removeEventListener('keydown', onKeyDown);
       desktop.removeEventListener('change', onBreakpoint);
     };
   }, [isOpen]);
 
   const closeMenu = () => setIsOpen(false);
+  const current = (id) => (activeId === id ? 'true' : undefined);
 
   return (
-    <header className={`nav${isScrolled || isOpen ? ' nav--solid' : ''}`}>
-      <div className="container nav__inner">
-        <a href="#top" className="wordmark" onClick={closeMenu}>
-          <span className="wordmark__mark" aria-hidden="true">
-            {profile.initials}
-          </span>
-          <span className="wordmark__name">{profile.name}</span>
-        </a>
+    <header className="nav" data-open={isOpen}>
+      <a href="#top" className="nav__brand" onClick={closeMenu}>
+        <span className="nav__mark" aria-hidden="true">
+          {profile.initials}
+        </span>
+        {profile.name}
+      </a>
 
-        <nav className="nav__desktop" aria-label="Primary">
-          <ul className="nav__links">
-            {navLinks.map((link) => (
-              <li key={link.id}>
-                <a
-                  href={`#${link.id}`}
-                  className={`nav__link${activeId === link.id ? ' is-active' : ''}`}
-                  aria-current={activeId === link.id ? 'true' : undefined}
-                >
+      <nav className="nav__bar" aria-label="Primary">
+        <ul className="nav__list" ref={list}>
+          {navLinks.map((link, i) => (
+            <li key={link.id}>
+              <a href={`#${link.id}`} aria-current={current(link.id)}>
+                <span className="nav__num" aria-hidden="true">
+                  {number(i)}
+                </span>
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="nav__side">
+        <p className="nav__status">
+          <i aria-hidden="true" />
+          {profile.status}
+        </p>
+        <button
+          type="button"
+          className="nav__toggle"
+          aria-expanded={isOpen}
+          aria-controls="menu"
+          onClick={() => setIsOpen((open) => !open)}
+        >
+          {isOpen ? 'Close' : 'Menu'}
+          <span className="nav__toggle-icon" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div id="menu" className="menu" data-open={isOpen}>
+        <nav aria-label="Mobile">
+          <ul className="menu__list">
+            {navLinks.map((link, i) => (
+              <li key={link.id} style={{ '--i': i }}>
+                <a href={`#${link.id}`} aria-current={current(link.id)} onClick={closeMenu}>
+                  <span className="mono" aria-hidden="true">
+                    {number(i)}
+                  </span>
                   {link.label}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
-
-        <p className="nav__status">
-          <span className="status-dot" aria-hidden="true" />
-          {profile.status}
-        </p>
-
-        <button
-          type="button"
-          className={`nav__toggle${isOpen ? ' is-open' : ''}`}
-          aria-expanded={isOpen}
-          aria-controls="mobile-menu"
-          aria-label={isOpen ? 'Close menu' : 'Open menu'}
-          onClick={() => setIsOpen((open) => !open)}
-        >
-          <span className="nav__toggle-line" />
-          <span className="nav__toggle-line" />
-        </button>
+        <ul className="menu__foot">
+          {socialLinks.map(({ id, label, href, ...link }) => (
+            <li key={id}>
+              <a className="link" href={href} {...linkProps(link)}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-
-      <AnimatePresence>
-        {isOpen && (
-          <m.div
-            id="mobile-menu"
-            className="mobile-menu"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
-          >
-            <nav aria-label="Mobile">
-              <m.ul
-                className="mobile-menu__links"
-                variants={stagger(0.05, 0.04)}
-                initial="hidden"
-                animate="visible"
-              >
-                {navLinks.map((link, i) => (
-                  <m.li key={link.id} variants={fadeUp}>
-                    <a
-                      href={`#${link.id}`}
-                      className={`mobile-menu__link${activeId === link.id ? ' is-active' : ''}`}
-                      aria-current={activeId === link.id ? 'true' : undefined}
-                      onClick={closeMenu}
-                    >
-                      <span className="mobile-menu__index">{String(i + 1).padStart(2, '0')}</span>
-                      <span>{link.label}</span>
-                    </a>
-                  </m.li>
-                ))}
-              </m.ul>
-            </nav>
-
-            <div className="mobile-menu__footer">
-              <p className="nav__status nav__status--menu">
-                <span className="status-dot" aria-hidden="true" />
-                {profile.status}
-              </p>
-              <ul className="mobile-menu__socials">
-                {socialLinks.map(({ id, label, href, icon: Icon, ...link }) => (
-                  <li key={id}>
-                    <a href={href} className="icon-link" aria-label={label} {...linkProps(link)}>
-                      <Icon size={18} strokeWidth={2.5} aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </m.div>
-        )}
-      </AnimatePresence>
     </header>
   );
 }
